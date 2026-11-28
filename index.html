@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodePro Academy — Professional Dasturlash Akademiyasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            950: '#060913',
+                            900: '#0B1120',
+                            800: '#131C31',
+                            700: '#1E293B',
+                            cyan: '#06B6D4',
+                            emerald: '#10B981',
+                            purple: '#8B5CF6',
+                            gold: '#F59E0B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060913;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(19, 28, 49, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(19, 28, 49, 0.88), rgba(11, 17, 32, 0.95));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+            box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.25);
+            transform: translateY(-2px);
+        }
+        .neon-glow {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06B6D4;
+        }
+        .code-editor {
+            tab-size: 4;
+            line-height: 1.6;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(16, 185, 129, 0.4); }
+            50% { border-color: rgba(16, 185, 129, 1); }
+        }
+        .live-pulse {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== HEADER (TOP NAVBAR) ==================== -->
+    <header class="sticky top-0 z-50 glass border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            
+            <!-- Chap tomon: Logo + CodePro (Terminal tugmasi FAFAQAT TIZIMGA KIRGANDAN KEYIN ko'rinadi) -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button id="btn-brand-terminal" onclick="if(currentUser) openTerminalSandbox(); else showToast('Terminalni ishlatish uchun avval tizimga kiring!', 'warning');" class="group flex items-center gap-2.5 sm:gap-3 text-left focus:outline-none">
+                    <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-cyber-950 rounded-[10px] flex items-center justify-center">
+                            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400 group-hover:text-emerald-400 transition-colors" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                                <path d="M14 14L9.5 18L14 22" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M22 14L26.5 18L22 22" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M19.5 12.5L16.5 23.5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-emerald-400 bg-clip-text text-transparent">CodePro</span>
+                            <span id="terminal-badge-indicator" class="hidden px-1.5 py-0.5 rounded text-[10px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">IDE</span>
+                        </div>
+                        <p id="brand-subtext" class="text-[10px] sm:text-xs text-slate-400">Professional Akademiya</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- O'ng tomon: Kirish / Ro'yxatdan o'tish (Tizimga kirmaganda) YOKI Coin/Point + Burger Menu -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Public Logged-Out Actions -->
+                <div id="logged-out-nav" class="flex items-center gap-2.5">
+                    <button onclick="openModal('register-modal')" class="px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30 font-semibold text-xs sm:text-sm transition flex items-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Ro'yxatdan o'tish</span>
+                    </button>
+                    <button onclick="openModal('login-modal')" class="px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 neon-glow">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Kirish</span>
+                    </button>
+                </div>
+
+                <!-- Logged-In User Actions (Coins, Points, Burger Menu) -->
+                <div id="logged-in-nav" class="hidden flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5 sm:gap-2.5 bg-cyber-900/90 border border-slate-700/80 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl">
+                        <div class="flex items-center gap-1 text-amber-400 font-bold text-xs sm:text-sm">
+                            <span class="text-sm sm:text-base">🪙</span>
+                            <span id="nav-coins">0</span>
+                        </div>
+                        <div class="w-[1px] h-4 bg-slate-700"></div>
+                        <div class="flex items-center gap-1 text-cyan-400 font-bold text-xs sm:text-sm">
+                            <span class="text-sm sm:text-base">⭐</span>
+                            <span id="nav-points">0</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-admin-quick" onclick="navigateTo('admin')" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600/20 border border-purple-500/40 text-purple-300 hover:bg-purple-600/30 text-xs font-semibold transition">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Admin</span>
+                    </button>
+
+                    <button onclick="toggleDrawer()" aria-label="Menyu" class="p-2.5 sm:p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-cyan-400 transition focus:outline-none">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HAMBURGER DRAWER MENU ==================== -->
+    <div id="drawer-backdrop" onclick="toggleDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] hidden transition-opacity"></div>
+    <aside id="nav-drawer" class="fixed top-0 right-0 h-full w-72 sm:w-80 bg-cyber-900 border-l border-slate-800 z-[70] transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 shadow-2xl">
+        <div>
+            <div class="flex items-center justify-between pb-5 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg font-extrabold text-cyan-400">CodePro</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Menyu</span>
+                </div>
+                <button onclick="toggleDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="drawer-user-card" class="mt-4 p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3">
+                <img id="drawer-avatar" src="https://placehold.co/80x80/0B1120/06B6D4?text=CP" alt="Avatar" class="w-11 h-11 rounded-xl object-cover border border-cyan-500/40">
+                <div class="overflow-hidden">
+                    <h4 id="drawer-name" class="font-bold text-sm text-white truncate">Foydalanuvchi</h4>
+                    <p id="drawer-role" class="text-xs text-cyan-400 truncate">O'quvchi</p>
+                </div>
+            </div>
+
+            <nav class="mt-6 flex flex-col gap-2">
+                <button onclick="navigateTo('home'); toggleDrawer()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-400 font-medium transition text-left">
+                    <i class="fa-solid fa-house w-5 text-center text-cyan-400"></i>
+                    <span>Bosh sahifa</span>
+                </button>
+                <button onclick="navigateTo('profile'); toggleDrawer()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-400 font-medium transition text-left">
+                    <i class="fa-solid fa-id-card w-5 text-center text-emerald-400"></i>
+                    <span>Profil</span>
+                </button>
+                <button onclick="navigateTo('shop'); toggleDrawer()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-400 font-medium transition text-left">
+                    <i class="fa-solid fa-store w-5 text-center text-amber-400"></i>
+                    <span>Coin Shop</span>
+                </button>
+                <button onclick="openTerminalSandbox(); toggleDrawer()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-400 font-medium transition text-left">
+                    <i class="fa-solid fa-terminal w-5 text-center text-sky-400"></i>
+                    <span>Kod Terminali (IDE)</span>
+                </button>
+                <button onclick="navigateTo('settings'); toggleDrawer()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-200 hover:bg-cyan-500/15 hover:text-cyan-400 font-medium transition text-left">
+                    <i class="fa-solid fa-gear w-5 text-center text-slate-400"></i>
+                    <span>Sozlamalar</span>
+                </button>
+                <button id="drawer-admin-btn" onclick="navigateTo('admin'); toggleDrawer()" class="hidden flex items-center gap-3.5 px-4 py-3 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 hover:bg-purple-500/25 font-semibold transition text-left mt-2">
+                    <i class="fa-solid fa-user-shield w-5 text-center text-purple-400"></i>
+                    <span>Admin Panel</span>
+                </button>
+            </nav>
+        </div>
+
+        <button onclick="logoutUser()" class="w-full py-3 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-semibold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Tizimdan chiqish</span>
+        </button>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 1. LANDING (GUEST) VIEW -->
+        <section id="view-landing" class="hidden py-6 sm:py-12">
+            <div class="relative rounded-3xl glass p-6 sm:p-12 lg:p-16 overflow-hidden border border-cyan-500/20">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid lg:grid-cols-2 gap-10 items-center">
+                    <div class="space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>AI-Powered Professional Akademiya</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                            <span class="text-white">Kelajak kasbini</span><br>
+                            <span class="bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">CodePro</span>
+                            <span class="text-white"> bilan o'rganing!</span>
+                        </h1>
+                        <p class="text-slate-300 text-sm sm:text-lg leading-relaxed max-w-xl">
+                            Interaktiv darslar, sun'iy intellekt tekshiruviga ega amaliy vazifalar, real vaqtdagi kod terminali va bilimingiz uchun haqiqiy sovg'alar beruvchi Coin Shop tizimi.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+                            <button onclick="openModal('login-modal')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm sm:text-base transition shadow-xl neon-glow flex items-center gap-2">
+                                <i class="fa-solid fa-rocket"></i>
+                                <span>Akademiyaga Kirish</span>
+                            </button>
+                            <button onclick="openModal('register-modal')" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                                <i class="fa-brands fa-telegram text-sky-400 text-lg"></i>
+                                <span>Ro'yxatdan o'tish</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 border border-slate-700/80 shadow-2xl">
+                        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 text-xs font-mono text-slate-400">codepro_hub.py</span>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">AI Ready</span>
+                        </div>
+                        <pre class="font-mono text-xs sm:text-sm text-cyan-300 overflow-x-auto leading-relaxed"><code><span class="text-purple-400">def</span> <span class="text-emerald-400">codepro_student</span>(ism, coin):
+    <span class="text-slate-400"># AI vazifani tekshiradi va mukofotlaydi</span>
+    <span class="text-purple-400">if</span> vazifa_tugri:
+        coin += <span class="text-amber-400">70</span>
+        <span class="text-sky-400">print</span>(<span class="text-amber-300">f"Tabriklaymiz {ism}! +70 Coin 🪙"</span>)
+    <span class="text-purple-400">return</span> coin
+
+codepro_student(<span class="text-amber-300">"Professional Dasturchi"</span>, <span class="text-amber-400">250</span>)</code></pre>
+                        <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-3 text-center">
+                            <div class="p-2.5 rounded-xl bg-slate-900/80">
+                                <div class="text-lg sm:text-xl font-bold text-cyan-400">4+ Til</div>
+                                <div class="text-[11px] text-slate-400">HTML/CSS/JS/PY</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/80">
+                                <div class="text-lg sm:text-xl font-bold text-emerald-400">AI Ustoz</div>
+                                <div class="text-[11px] text-slate-400">24/7 Kod Tekshiruvi</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/80">
+                                <div class="text-lg sm:text-xl font-bold text-amber-400">Coin Shop</div>
+                                <div class="text-[11px] text-slate-400">Real Sovg'alar</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LOGGED-IN STUDENT / USER HOME DASHBOARD -->
+        <section id="view-home" class="hidden space-y-6 sm:space-y-8">
+            
+            <div id="live-class-banner" class="hidden rounded-2xl bg-gradient-to-r from-emerald-950/90 via-cyan-950/90 to-slate-900 border-2 border-emerald-500 live-pulse p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400 text-xl shrink-0">
+                        <i class="fa-solid fa-video animate-pulse"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-600 text-white tracking-wider">JONLI EFIR</span>
+                            <span class="text-xs text-emerald-300 font-medium">Ustoz darsni boshladi!</span>
+                        </div>
+                        <h3 id="live-banner-title" class="text-base sm:text-lg font-bold text-white mt-0.5">Frontend Amaliyot Darsi</h3>
+                    </div>
+                </div>
+                <button onclick="openLiveRoom()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span>Jonli Darsga Qo'shilish</span>
+                </button>
+            </div>
+
+            <!-- Top Stats & Streak Bar + Student Info Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                            <span class="text-xs text-amber-300/80 font-medium block">Jami Coinlar</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-2xl">🪙</span>
+                                <span id="dash-coins" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0</span>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25">
+                            <span class="text-xs text-cyan-300/80 font-medium block">Jami Ballar (Point)</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-2xl">⭐</span>
+                                <span id="dash-points" class="text-2xl sm:text-3xl font-extrabold text-cyan-400">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-rose-500/15 border border-orange-500/30 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-orange-500/20 flex items-center justify-center text-2xl">🔥</div>
+                            <div>
+                                <p class="text-xs text-orange-200/80">To'xtamay dars qilish seriyasi</p>
+                                <h4 class="text-base sm:text-lg font-extrabold text-white"><span id="dash-streak">1</span> kun ketma-ket!</h4>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-bold">Aktiv</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <img id="dash-avatar" src="https://placehold.co/150x150/0B1120/06B6D4?text=User" alt="O'quvchi rasmi" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-cyan-500/50 shadow-lg shrink-0">
+                    <div class="flex-1 text-center sm:text-left space-y-2 w-full">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <span id="dash-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold mb-1">CodePro O'quvchisi</span>
+                                <h2 id="dash-fullname" class="text-xl sm:text-2xl font-extrabold text-white">Ism Familiya</h2>
+                            </div>
+                            <button onclick="navigateTo('profile')" class="self-center sm:self-start px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-400 border border-slate-700 transition">
+                                Profilni ko'rish <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 text-xs sm:text-sm">
+                            <div class="bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
+                                <span class="text-slate-400 block text-[11px]">Yoshi</span>
+                                <span id="dash-age" class="font-bold text-slate-200">16 yosh</span>
+                            </div>
+                            <div class="bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
+                                <span class="text-slate-400 block text-[11px]">Guruhi</span>
+                                <span id="dash-group" class="font-bold text-cyan-400">Frontend #1</span>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1 bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
+                                <span class="text-slate-400 block text-[11px]">Login</span>
+                                <span id="dash-username" class="font-mono font-bold text-emerald-400">@user</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KURSLAR BO'LIMI -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white">Akademiya Kurslari</h3>
+                            <p class="text-xs text-slate-400">Kursni tanlang, modullarni o'rganing va coin yig'ing</p>
+                        </div>
+                    </div>
+                    <button id="btn-home-add-course" onclick="navigateTo('admin')" class="hidden px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 text-xs font-semibold transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Kurs / Modul qo'shish
+                    </button>
+                </div>
+
+                <div id="course-breadcrumb" class="hidden flex items-center gap-2 text-xs sm:text-sm bg-slate-900/80 px-4 py-2.5 rounded-xl border border-slate-800"></div>
+
+                <div id="courses-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <!-- GURUHDAGI O'QUVCHILAR & TOP 3 REYTING -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+                
+                <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-white">Guruhdagi O'quvchilar</h3>
+                                <p id="group-members-subtitle" class="text-xs text-slate-400">Sizning guruhingiz a'zolari</p>
+                            </div>
+                        </div>
+                        <span id="group-count-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-cyan-400">0 ta</span>
+                    </div>
+                    <div id="group-members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 space-y-4 border border-amber-500/20">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-white">Top 3 Liderlar</h3>
+                                <p class="text-xs text-slate-400">Eng ko'p Coin yig'gan o'quvchilar</p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-amber-400 font-semibold">Reyting 🪙</span>
+                    </div>
+                    <div id="top3-leaderboard" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PROFIL SAHIFASI -->
+        <section id="view-profile" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
+                    <i class="fa-solid fa-id-badge text-cyan-400"></i>
+                    <span>Mening Profilim</span>
+                </h2>
+                <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Bosh sahifa
+                </button>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-cyan-500/25">
+                <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-800">
+                    <img id="prof-avatar" src="" alt="Avatar" class="w-28 h-28 rounded-3xl object-cover border-2 border-cyan-400 shadow-xl">
+                    <div class="text-center sm:text-left space-y-1.5">
+                        <span id="prof-role-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">O'quvchi</span>
+                        <h3 id="prof-fullname" class="text-2xl sm:text-3xl font-extrabold text-white">Ism Familiya</h3>
+                        <p id="prof-username" class="font-mono text-sm text-emerald-400">@username</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-6">
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs text-slate-400">Guruh nomi</span>
+                        <p id="prof-group" class="text-base font-bold text-cyan-400 mt-1">Frontend Pro</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs text-slate-400">Yoshi</span>
+                        <p id="prof-age" class="text-base font-bold text-white mt-1">16 yosh</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs text-slate-400">To'plangan Coin</span>
+                        <p id="prof-coins" class="text-base font-bold text-amber-400 mt-1">0 🪙</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <span class="text-xs text-slate-400">To'plangan Ball</span>
+                        <p id="prof-points" class="text-base font-bold text-emerald-400 mt-1">0 ⭐</p>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <h4 class="text-sm font-bold text-slate-300 mb-3">Yakunlangan darslar va amaliy ishlar</h4>
+                    <div id="prof-completed-list" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. COIN SHOP -->
+        <section id="view-shop" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
+                        <span class="text-3xl">🛍️</span>
+                        <span>CodePro Coin Shop</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Darslarda yig'gan coinlaringizni qimmatbaho sovg'alarga almashtiring!</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-extrabold text-sm">
+                        Balansingiz: <span id="shop-balance">0</span> 🪙
+                    </div>
+                    <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 transition">
+                        Orqaga
+                    </button>
+                </div>
+            </div>
+
+            <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- 5. SETTINGS -->
+        <section id="view-settings" class="hidden max-w-2xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
+                    <i class="fa-solid fa-sliders text-cyan-400"></i>
+                    <span>Profil Sozlamalari</span>
+                </h2>
+                <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200">Orqaga</button>
+            </div>
+
+            <form onsubmit="saveUserSettings(event)" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ism va Familiya</label>
+                    <input id="set-fullname" type="text" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Yoshingiz</label>
+                        <input id="set-age" type="number" min="7" max="80" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Yangi parol (ixtiyoriy)</label>
+                        <input id="set-password" type="password" placeholder="O'zgartirmaslik uchun bo'sh qoldiring" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Avatar rasmi URL manzili</label>
+                    <input id="set-avatar" type="url" placeholder="https://..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-sm hover:opacity-95 transition shadow-lg">
+                    O'zgarishlarni Saqlash
+                </button>
+            </form>
+        </section>
+
+        <!-- 6. ADMIN PANEL -->
+        <section id="view-admin" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-xs font-bold border border-purple-500/30">Boshqaruv Markazi</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">CodePro Admin Panel</h2>
+                </div>
+                <button onclick="navigateTo('home')" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200">
+                    <i class="fa-solid fa-house mr-1.5"></i> Bosh sahifaga qaytish
+                </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchAdminTab('orders')" id="admtab-orders" class="adm-tab px-4 py-2.5 rounded-xl bg-purple-600 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-bell"></i> Buyurtmalar <span id="admin-order-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-xs">0</span>
+                </button>
+                <button onclick="switchAdminTab('students')" id="admtab-students" class="adm-tab px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear"></i> O'quvchilar va Guruhlar
+                </button>
+                <button onclick="switchAdminTab('courses')" id="admtab-courses" class="adm-tab px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Kurslar, Modullar va Darslar
+                </button>
+                <button onclick="switchAdminTab('shop')" id="admtab-shop" class="adm-tab px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-gift"></i> Coin Shop Tovarlar
+                </button>
+                <button onclick="switchAdminTab('live')" id="admtab-live" class="adm-tab px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-tower-broadcast"></i> Jonli Dars O'tish
+                </button>
+            </div>
+
+            <div id="admin-panel-orders" class="admin-section glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 class="text-lg font-bold text-white">Coin Shop Buyurtmalari</h3>
+                <div id="admin-orders-list" class="space-y-3"></div>
+            </div>
+
+            <div id="admin-panel-students" class="admin-section hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <form onsubmit="adminAddStudent(event)" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-cyan-400"><i class="fa-solid fa-user-plus mr-2"></i>Yangi O'quvchi Qo'shish</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input id="adm-stu-name" type="text" placeholder="Ism Familiya" required class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <input id="adm-stu-age" type="number" placeholder="Yoshi" required class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <input id="adm-stu-login" type="text" placeholder="Login" required class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <input id="adm-stu-pass" type="text" placeholder="Parol" required class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <select id="adm-stu-group" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select>
+                            <input id="adm-stu-coins" type="number" value="50" placeholder="Boshlang'ich Coin" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                            O'quvchini Qo'shish
+                        </button>
+                    </form>
+
+                    <form onsubmit="adminAddGroup(event)" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-bold text-emerald-400"><i class="fa-solid fa-layer-group mr-2"></i>Yangi Guruh Yaratish</h3>
+                            <input id="adm-new-group" type="text" placeholder="Guruh nomi (Masalan: Python #2)" required class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <div id="admin-groups-badges" class="flex flex-wrap gap-2 pt-1"></div>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                            Guruhni Yaratish
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-white">Barcha O'quvchilar Boshqaruvi</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-xs">
+                                    <th class="py-3 px-2">O'quvchi</th>
+                                    <th class="py-3 px-2">Login / Parol</th>
+                                    <th class="py-3 px-2">Guruh</th>
+                                    <th class="py-3 px-2">Coin / Ball</th>
+                                    <th class="py-3 px-2">Holati</th>
+                                    <th class="py-3 px-2 text-right">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-students-table" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-panel-courses" class="admin-section hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <form onsubmit="adminAddCourse(event)" class="glass-card rounded-2xl p-5 space-y-3.5">
+                        <h3 class="text-base font-bold text-cyan-400">1. Yangi Kurs Qo'shish</h3>
+                        <input id="adm-crs-title" type="text" placeholder="Kurs nomi" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <textarea id="adm-crs-desc" rows="2" placeholder="Kurs tavsifi..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+                        <select id="adm-crs-icon" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <option value="fa-code">💻 Web Dasturlash</option>
+                            <option value="fa-brands fa-python">🐍 Python</option>
+                            <option value="fa-robot">🤖 Sun'iy Intellekt</option>
+                        </select>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">Kurs Qo'shish</button>
+                    </form>
+
+                    <form onsubmit="adminAddModule(event)" class="glass-card rounded-2xl p-5 space-y-3.5">
+                        <h3 class="text-base font-bold text-emerald-400">2. Yangi Modul Qo'shish</h3>
+                        <select id="adm-mod-course" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select>
+                        <input id="adm-mod-title" type="text" placeholder="Modul nomi" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <input id="adm-mod-desc" type="text" placeholder="Modul tavsifi..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Modul Qo'shish</button>
+                    </form>
+
+                    <form onsubmit="adminAddLesson(event)" class="glass-card rounded-2xl p-5 space-y-3">
+                        <h3 class="text-base font-bold text-amber-400">3. Dars va Amaliy Ish Qo'shish</h3>
+                        <select id="adm-les-course" onchange="updateAdminModuleSelect()" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
+                        <select id="adm-les-module" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
+                        <input id="adm-les-title" type="text" placeholder="Dars nomi" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        <textarea id="adm-les-content" rows="2" placeholder="Nazariy matn..." required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+                        <input id="adm-les-quiz-q" type="text" placeholder="Test savoli" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="adm-les-quiz-a1" type="text" placeholder="To'g'ri javob" required class="px-3 py-2 rounded-xl bg-slate-950 border border-emerald-700/60 text-xs text-white">
+                            <input id="adm-les-quiz-a2" type="text" placeholder="Xato javob" required class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        </div>
+                        <input id="adm-les-task" type="text" placeholder="Amaliy vazifa sharti" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="adm-les-lang" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                <option value="html">HTML / CSS / JS</option>
+                                <option value="python">Python</option>
+                            </select>
+                            <input id="adm-les-keyword" type="text" placeholder="AI kalit so'z" required class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm">Qo'shish</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="admin-panel-shop" class="admin-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form onsubmit="adminAddShopItem(event)" class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-amber-400">Coin Shopga Tovar Qo'shish</h3>
+                    <input id="adm-shop-name" type="text" placeholder="Tovar nomi" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <input id="adm-shop-desc" type="text" placeholder="Tavsif..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="adm-shop-price" type="number" min="10" placeholder="Narxi (Coin)" required class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <input id="adm-shop-emoji" type="text" placeholder="Emoji" value="🎁" required class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Do'konga Qo'shish</button>
+                </form>
+
+                <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+                    <h3 class="text-lg font-bold text-white">Mavjud Tovarlar</h3>
+                    <div id="admin-shop-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div id="admin-panel-live" class="admin-section hidden glass-card rounded-2xl p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-emerald-400"><i class="fa-solid fa-video mr-2"></i>Jonli Dars Boshqaruvi</h3>
+                        <p class="text-xs text-slate-400 mt-1">Jonli darsni yoqsangiz, o'quvchilar ekranida qo'shilish tugmasi paydo bo'ladi.</p>
+                    </div>
+                    <span id="admin-live-status-badge" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-bold">Hozir efir o'chiq</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">Mavzu</label>
+                        <input id="adm-live-title" type="text" value="Frontend Amaliyot Darsi" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">Doska kodi</label>
+                        <input id="adm-live-code" type="text" value="print('Salom CodePro Jonli Dars!')" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-cyan-300">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="startLiveClass()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">Jonli Darsni Boshlash</button>
+                    <button onclick="openLiveRoom()" class="px-6 py-3 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 font-bold text-sm transition">Xonaga Kirish</button>
+                    <button onclick="stopLiveClass()" class="px-6 py-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 hover:bg-rose-500/30 font-bold text-sm transition">Darsni Tugatish</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. REGISTER MODAL (Telegram @Uroqov_umidjon) -->
+    <div id="register-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card max-w-md w-full rounded-3xl p-6 sm:p-8 border border-cyan-500/30 text-center space-y-5 relative">
+            <button onclick="closeModal('register-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 text-3xl flex items-center justify-center mx-auto">
+                <i class="fa-brands fa-telegram"></i>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">Ro'yxatdan o'tish</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Akademiyaga a'zo bo'lish va shaxsiy login-parol olish uchun <span class="text-cyan-400 font-semibold">Telegram orqali menga yozing!</span>
+            </p>
+            <a href="https://t.me/Uroqov_umidjon" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2.5 shadow-xl neon-glow">
+                <i class="fa-brands fa-telegram text-xl"></i>
+                <span>@Uroqov_umidjon ga yozish</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. LOGIN MODAL -->
+    <div id="login-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card max-w-md w-full rounded-3xl p-6 sm:p-8 border border-cyan-500/30 space-y-5 relative">
+            <button onclick="closeModal('login-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <h3 class="text-2xl font-extrabold text-white">CodePro Kirish</h3>
+                <p class="text-xs text-slate-400">Shaxsiy login va parolingizni kiriting</p>
+            </div>
+
+            <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium text-center"></div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Login</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+                        <input id="login-username" type="text" placeholder="Loginingizni kiriting" required class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Parol</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+                        <input id="login-password" type="password" placeholder="Parolingizni kiriting" required class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:outline-none">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg neon-glow">
+                    Tizimga Kirish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. LESSON & QUIZ MODAL -->
+    <div id="lesson-modal" class="fixed inset-0 z-[85] hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="glass-card max-w-3xl w-full rounded-3xl p-5 sm:p-8 border border-cyan-500/30 space-y-6 my-auto relative">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <span id="les-modal-badge" class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-xs font-bold">Dars</span>
+                    <h3 id="les-modal-title" class="text-xl sm:text-2xl font-extrabold text-white mt-1">Dars Sarlavhasi</h3>
+                </div>
+                <button onclick="closeModal('lesson-modal')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
+                <div class="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Dars Konspekti</span>
+                </div>
+                <p id="les-modal-content" class="text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-cyber-950 border border-purple-500/30 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-bold text-purple-300 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question"></i> Bilimni tekshirish testi
+                    </h4>
+                    <span class="text-[11px] text-slate-400">To'g'ri: +30 🪙 | Xato: -2 🪙</span>
+                </div>
+                <div id="les-quiz-container" class="space-y-4"></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button onclick="submitLessonQuiz()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm transition">
+                        Testni Yakunlash
+                    </button>
+                    <button id="btn-go-practical" onclick="openPracticalFromLesson()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-laptop-code"></i>
+                        <span>Amaliy Ishga O'tish (+70 🪙)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CODE TERMINAL IDE MODAL -->
+    <div id="terminal-modal" class="fixed inset-0 z-[90] hidden flex-col bg-cyber-950">
+        <div class="h-14 sm:h-16 px-4 sm:px-6 bg-cyber-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                </div>
+                <h3 class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
+                    <span class="text-cyan-400 font-mono">&lt;CodePro/&gt;</span>
+                    <span class="hidden sm:inline text-slate-400 font-normal">Terminal IDE</span>
+                </h3>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="runCodePreview()" class="px-3.5 py-2 sm:px-5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-lg">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Ko'rish</span>
+                </button>
+                <button id="btn-ai-check" onclick="verifyPracticalWithAI()" class="hidden px-3.5 py-2 sm:px-5 sm:py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:opacity-95 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI Tekshirish</span>
+                </button>
+                <button onclick="closeTerminalSandbox()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold">
+                    Yopish
+                </button>
+            </div>
+        </div>
+
+        <div id="terminal-task-bar" class="hidden bg-gradient-to-r from-purple-950/90 via-slate-900 to-cyan-950/90 border-b border-cyan-500/30 px-4 sm:px-6 py-3 shrink-0">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-bold">AMALIY VAZIFA</span>
+                        <span id="term-attempts-badge" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">Urinishlar: 3 / 3</span>
+                    </div>
+                    <p id="term-task-desc" class="text-xs sm:text-sm text-white font-medium"></p>
+                </div>
+                <div id="term-ai-feedback" class="text-xs text-emerald-300 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-700 max-w-md">
+                    AI Ustoz: Vazifani bajaring va "AI Tekshirish" tugmasini bosing.
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
+            <div class="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800 bg-cyber-950 h-full overflow-hidden">
+                <div class="flex items-center bg-cyber-900 border-b border-slate-800 px-2 pt-2 gap-1 overflow-x-auto shrink-0">
+                    <button onclick="switchEditorTab('html')" id="tab-html" class="ed-tab px-3.5 py-2 rounded-t-xl bg-cyber-950 text-orange-400 border-t border-x border-slate-800 font-mono text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-brands fa-html5"></i> index.html
+                    </button>
+                    <button onclick="switchEditorTab('css')" id="tab-css" class="ed-tab px-3.5 py-2 rounded-t-xl text-slate-400 hover:text-sky-400 font-mono text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-brands fa-css3-alt"></i> index.css
+                    </button>
+                    <button onclick="switchEditorTab('js')" id="tab-js" class="ed-tab px-3.5 py-2 rounded-t-xl text-slate-400 hover:text-amber-400 font-mono text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-brands fa-js"></i> index.js
+                    </button>
+                    <button onclick="switchEditorTab('py')" id="tab-py" class="ed-tab px-3.5 py-2 rounded-t-xl text-slate-400 hover:text-emerald-400 font-mono text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-brands fa-python"></i> main.py
+                    </button>
+                </div>
+
+                <div class="flex-1 relative">
+                    <textarea id="code-textarea" spellcheck="false" class="code-editor w-full h-full p-4 bg-cyber-950 text-slate-100 font-mono text-xs sm:text-sm focus:outline-none resize-none" placeholder="Kodingizni shu yerga yozing..."></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-col bg-slate-900 h-full overflow-hidden">
+                <div class="h-10 px-4 bg-cyber-900 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400 shrink-0">
+                    <span id="preview-header-label" class="font-mono"><i class="fa-solid fa-globe text-cyan-400 mr-1.5"></i>Natija (Ko'rish oynasi)</span>
+                    <button onclick="resetEditorTemplates()" class="text-[11px] text-slate-400 hover:text-rose-400">Shablonni tiklash</button>
+                </div>
+                
+                <iframe id="live-preview-frame" title="Natija" class="w-full flex-1 bg-white"></iframe>
+                
+                <div id="python-console-box" class="hidden flex-1 bg-slate-950 p-4 font-mono text-xs sm:text-sm text-emerald-400 overflow-y-auto space-y-2">
+                    <div class="text-slate-500 border-b border-slate-800 pb-2">Python Terminal — Natijani ko'rish uchun "Ko'rish" tugmasini bosing.</div>
+                    <pre id="python-output" class="whitespace-pre-wrap text-emerald-300"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. LIVE CLASS ROOM MODAL -->
+    <div id="live-room-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md">
+        <div class="glass-card max-w-5xl w-full rounded-3xl border border-emerald-500/40 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-4 sm:p-5 bg-cyber-900 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold animate-pulse">LIVE</span>
+                    <h3 id="room-live-title" class="font-bold text-base sm:text-lg text-white">Jonli Dars Xonasi</h3>
+                </div>
+                <button onclick="closeModal('live-room-modal')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Chiqish</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 flex-1 overflow-y-auto">
+                <div class="lg:col-span-2 p-5 bg-slate-950 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 space-y-4">
+                    <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-cyber-950 border border-cyan-500/30 p-5 space-y-3">
+                        <div class="flex items-center justify-between text-xs text-cyan-400">
+                            <span><i class="fa-solid fa-chalkboard-user mr-1.5"></i>Ustoz: Umidjon Uroqov (Admin)</span>
+                            <span class="text-emerald-400">● HD</span>
+                        </div>
+                        <pre id="room-live-code" class="p-4 rounded-xl bg-black/60 font-mono text-xs sm:text-sm text-emerald-300 overflow-x-auto"></pre>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-cyber-900 flex flex-col justify-between h-80 lg:h-auto">
+                    <div class="text-xs font-bold text-slate-400 pb-2 border-b border-slate-800">Jonli Dars Chati</div>
+                    <div id="live-chat-messages" class="flex-1 py-3 space-y-2.5 overflow-y-auto text-xs"></div>
+                    <form onsubmit="sendLiveChatMessage(event)" class="flex gap-2 pt-2 border-t border-slate-800">
+                        <input id="live-chat-input" type="text" placeholder="Savol yozing..." required class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        const DB_KEY = 'codepro_academy_db_v2';
+
+        const defaultDB = {
+            users: [
+                {
+                    id: 'admin_1',
+                    username: 'uroqov',
+                    password: '20120408',
+                    fullName: 'Umidjon Uroqov',
+                    age: 18,
+                    role: 'admin',
+                    group: 'Akademiya Rahbari',
+                    coins: 9999,
+                    points: 9999,
+                    streak: 30,
+                    blocked: false,
+                    avatar: 'https://placehold.co/150x150/0B1120/06B6D4?text=UU',
+                    completedLessons: [],
+                    completedTasks: []
+                },
+                {
+                    id: 'stu_1',
+                    username: 'ali',
+                    password: '1234',
+                    fullName: 'Ali Valiyev',
+                    age: 16,
+                    role: 'student',
+                    group: 'Frontend Pro #1',
+                    coins: 240,
+                    points: 310,
+                    streak: 7,
+                    blocked: false,
+                    avatar: 'https://placehold.co/150x150/0B1120/10B981?text=AV',
+                    completedLessons: [],
+                    completedTasks: []
+                },
+                {
+                    id: 'stu_2',
+                    username: 'malika',
+                    password: '1234',
+                    fullName: 'Malika Karimova',
+                    age: 15,
+                    role: 'student',
+                    group: 'Frontend Pro #1',
+                    coins: 320,
+                    points: 400,
+                    streak: 12,
+                    blocked: false,
+                    avatar: 'https://placehold.co/150x150/0B1120/8B5CF6?text=MK',
+                    completedLessons: [],
+                    completedTasks: []
+                }
+            ],
+            groups: ['Frontend Pro #1', 'Python AI #1'],
+            courses: [
+                {
+                    id: 'crs_1',
+                    title: 'Frontend Web Dasturlash',
+                    description: 'HTML, CSS va JavaScript asoslari.',
+                    icon: 'fa-code',
+                    modules: [
+                        {
+                            id: 'mod_1',
+                            title: '1-Modul: HTML Asoslari',
+                            description: 'Veb-sahifa tuzilmasi.',
+                            lessons: [
+                                {
+                                    id: 'les_1',
+                                    title: '1-Dars: Sarlavhalar va tugmalar',
+                                    content: 'HTML sahifa skeletini tashkil qiladi. <h1> sarlavha, <button> esa tugma yaratadi.',
+                                    quiz: [
+                                        { q: 'Eng katta sarlavha tegi?', options: ['<h1>', '<h6>', '<p>'], correctIndex: 0 }
+                                    ],
+                                    practical: {
+                                        title: '1-Amaliy ish: Sarlavha yaratish',
+                                        instruction: 'index.html faylida <h1> tegi bilan sarlavha va <button> yarating.',
+                                        lang: 'html',
+                                        requiredKeywords: ['<h1', '<button']
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            shopItems: [
+                { id: 'shp_1', name: 'CodePro Stikerlar To\'plami', desc: 'Noutbuk uchun 10 ta stiker.', price: 100, emoji: '💻' },
+                { id: 'shp_2', name: 'CodePro Termo Krujka', desc: 'Issiq choy uchun.', price: 250, emoji: '☕' }
+            ],
+            orders: [],
+            liveClass: {
+                active: false,
+                title: 'Frontend Amaliyot Darsi',
+                code: '<h1>Salom CodePro!</h1>',
+                messages: [{ sender: 'Umidjon Uroqov (Admin)', text: 'Xush kelibsiz!' }]
+            }
+        };
+
+        let db = JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB;
+        let currentUser = null;
+        let currentNavState = { view: 'landing', courseId: null, moduleId: null };
+        let activeLessonContext = null;
+        let practicalAttemptsLeft = 3;
+
+        const defaultCodeFiles = {
+            html: `<!DOCTYPE html>\n<html lang="uz">\n<head>\n  <meta charset="UTF-8">\n  <title>CodePro</title>\n</head>\n<body>\n  <h1>Salom, CodePro! 🚀</h1>\n</body>\n</html>`,
+            css: `body { font-family: sans-serif; background: #0f172a; color: #fff; text-align: center; padding-top: 50px; }`,
+            js: `console.log("CodePro JS ishlayapti");`,
+            py: `print("Salom Python CodePro!")`
+        };
+
+        let editorFiles = { ...defaultCodeFiles };
+        let currentEditorTab = 'html';
+
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            if (currentUser) {
+                const updated = db.users.find(u => u.id === currentUser.id);
+                if (updated) currentUser = updated;
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl border shadow-2xl backdrop-blur-md flex items-start gap-3 bg-slate-900/95 border-cyan-500 text-cyan-200 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-cyan-400 mt-0.5"></i><p class="text-xs sm:text-sm font-medium flex-1">${msg}</p>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('nav-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+            if (isClosed) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const uInput = document.getElementById('login-username').value.trim().toLowerCase();
+            const pInput = document.getElementById('login-password').value.trim();
+            const errorBox = document.getElementById('login-error-box');
+
+            const user = db.users.find(u => u.username.toLowerCase() === uInput && u.password === pInput);
+
+            if (!user) {
+                errorBox.textContent = "Login yoki parol noto'g'ri!";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (user.blocked) {
+                errorBox.textContent = "Akkountingiz bloklangan! @Uroqov_umidjon ga yozing.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            currentUser = user;
+            sessionStorage.setItem('codepro_logged_user', user.id);
+            closeModal('login-modal');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+
+            showToast(`Xush kelibsiz, ${user.fullName}!`, 'success');
+            updateAuthUI();
+            navigateTo('home');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            sessionStorage.removeItem('codepro_logged_user');
+            const drawer = document.getElementById('nav-drawer');
+            if (!drawer.classList.contains('translate-x-full')) toggleDrawer();
+            updateAuthUI();
+            navigateTo('landing');
+            showToast("Tizimdan chiqildi.", 'info');
+        }
+
+        function updateAuthUI() {
+            const loggedOutNav = document.getElementById('logged-out-nav');
+            const loggedInNav = document.getElementById('logged-in-nav');
+            const adminQuick = document.getElementById('btn-admin-quick');
+            const drawerAdmin = document.getElementById('drawer-admin-btn');
+            const homeAddCourseBtn = document.getElementById('btn-home-add-course');
+            const terminalBadge = document.getElementById('terminal-badge-indicator');
+            const brandSubtext = document.getElementById('brand-subtext');
+
+            if (!currentUser) {
+                loggedOutNav.classList.remove('hidden');
+                loggedInNav.classList.add('hidden');
+                terminalBadge.classList.add('hidden');
+                brandSubtext.textContent = "Professional Akademiya";
+            } else {
+                loggedOutNav.classList.add('hidden');
+                loggedInNav.classList.remove('hidden');
+                terminalBadge.classList.remove('hidden');
+                brandSubtext.textContent = "Terminal IDE faol";
+
+                document.getElementById('nav-coins').textContent = currentUser.coins;
+                document.getElementById('nav-points').textContent = currentUser.points;
+                document.getElementById('drawer-avatar').src = currentUser.avatar;
+                document.getElementById('drawer-name').textContent = currentUser.fullName;
+                document.getElementById('drawer-role').textContent = currentUser.role === 'admin' ? '🛡️ Admin' : `🎓 ${currentUser.group}`;
+
+                if (currentUser.role === 'admin') {
+                    adminQuick.classList.remove('hidden');
+                    drawerAdmin.classList.remove('hidden');
+                    homeAddCourseBtn.classList.remove('hidden');
+                } else {
+                    adminQuick.classList.add('hidden');
+                    drawerAdmin.classList.add('hidden');
+                    homeAddCourseBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function navigateTo(viewName) {
+            ['view-landing', 'view-home', 'view-profile', 'view-shop', 'view-settings', 'view-admin'].forEach(v => {
+                document.getElementById(v).classList.add('hidden');
+            });
+
+            if (!currentUser && viewName !== 'landing') {
+                document.getElementById('view-landing').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            currentNavState.view = viewName;
+
+            if (viewName === 'home') renderHomeDashboard();
+            if (viewName === 'profile') renderProfilePage();
+            if (viewName === 'shop') renderCoinShop();
+            if (viewName === 'settings') renderSettingsPage();
+            if (viewName === 'admin' && currentUser?.role === 'admin') renderAdminPanel();
+        }
+
+        function renderHomeDashboard() {
+            if (!currentUser) return;
+            updateAuthUI();
+
+            const liveBanner = document.getElementById('live-class-banner');
+            if (db.liveClass && db.liveClass.active) {
+                liveBanner.classList.remove('hidden');
+                document.getElementById('live-banner-title').textContent = db.liveClass.title;
+            } else {
+                liveBanner.classList.add('hidden');
+            }
+
+            document.getElementById('dash-coins').textContent = currentUser.coins;
+            document.getElementById('dash-points').textContent = currentUser.points;
+            document.getElementById('dash-streak').textContent = currentUser.streak || 1;
+
+            document.getElementById('dash-avatar').src = currentUser.avatar;
+            document.getElementById('dash-fullname').textContent = currentUser.fullName;
+            document.getElementById('dash-age').textContent = `${currentUser.age} yosh`;
+            document.getElementById('dash-group').textContent = currentUser.group;
+            document.getElementById('dash-username').textContent = `@${currentUser.username}`;
+            document.getElementById('dash-badge').textContent = currentUser.role === 'admin' ? '🛡️ Akademiya Admini' : '🎓 CodePro O\'quvchisi';
+
+            currentNavState.courseId = null;
+            currentNavState.moduleId = null;
+            renderCoursesExplorer();
+            renderGroupMembers();
+            renderTop3Leaderboard();
+        }
+
+        function renderCoursesExplorer() {
+            const container = document.getElementById('courses-container');
+            const breadcrumb = document.getElementById('course-breadcrumb');
+            container.innerHTML = '';
+
+            if (!currentNavState.courseId) {
+                breadcrumb.classList.add('hidden');
+                db.courses.forEach(course => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between cursor-pointer group';
+                    card.onclick = () => { currentNavState.courseId = course.id; renderCoursesExplorer(); };
+                    card.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="fa-solid ${course.icon}"></i>
+                            </div>
+                            <h4 class="text-lg font-extrabold text-white group-hover:text-cyan-400 transition">${course.title}</h4>
+                            <p class="text-xs sm:text-sm text-slate-400 line-clamp-2">${course.description}</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                            <span class="text-slate-300 font-semibold">${course.modules.length} ta modul</span>
+                            <span class="text-cyan-400 font-bold flex items-center gap-1">Kirish <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                return;
+            }
+
+            const selectedCourse = db.courses.find(c => c.id === currentNavState.courseId);
+            if (!selectedCourse) return;
+
+            if (!currentNavState.moduleId) {
+                breadcrumb.classList.remove('hidden');
+                breadcrumb.innerHTML = `
+                    <button onclick="currentNavState.courseId=null; renderCoursesExplorer()" class="text-cyan-400 hover:underline font-semibold">Kurslar</button>
+                    <span class="text-slate-600">/</span>
+                    <span class="text-white font-bold">${selectedCourse.title}</span>
+                `;
+
+                selectedCourse.modules.forEach((mod, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between cursor-pointer group';
+                    card.onclick = () => { currentNavState.moduleId = mod.id; renderCoursesExplorer(); };
+                    card.innerHTML = `
+                        <div class="space-y-2.5">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-xs font-bold">Modul #${idx + 1}</span>
+                            <h4 class="text-lg font-extrabold text-white group-hover:text-emerald-400 transition">${mod.title}</h4>
+                            <p class="text-xs sm:text-sm text-slate-400">${mod.description}</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                            <span class="text-slate-300 font-semibold">${mod.lessons.length} ta dars</span>
+                            <span class="text-emerald-400 font-bold">Ochish <i class="fa-solid fa-chevron-right"></i></span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                return;
+            }
+
+            const selectedModule = selectedCourse.modules.find(m => m.id === currentNavState.moduleId);
+            if (!selectedModule) return;
+
+            breadcrumb.classList.remove('hidden');
+            breadcrumb.innerHTML = `
+                <button onclick="currentNavState.courseId=null; currentNavState.moduleId=null; renderCoursesExplorer()" class="text-cyan-400 hover:underline font-semibold">Kurslar</button>
+                <span class="text-slate-600">/</span>
+                <button onclick="currentNavState.moduleId=null; renderCoursesExplorer()" class="text-cyan-400 hover:underline font-semibold">${selectedCourse.title}</button>
+                <span class="text-slate-600">/</span>
+                <span class="text-white font-bold">${selectedModule.title}</span>
+            `;
+
+            selectedModule.lessons.forEach((les, index) => {
+                const card = document.createElement('div');
+                card.className = 'col-span-full glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <span class="px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 text-xs font-bold">${index + 1}-Dars</span>
+                        <h4 class="text-base sm:text-lg font-extrabold text-white">${les.title}</h4>
+                        <p class="text-xs text-slate-400">Test (+30 🪙) va Amaliy vazifa (+70 🪙)</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="openLessonModal('${selectedCourse.id}', '${selectedModule.id}', '${les.id}')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                            Test Ishlash
+                        </button>
+                        <button onclick="startPracticalTask('${selectedCourse.id}', '${selectedModule.id}', '${les.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm transition">
+                            Amaliy Ish
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderGroupMembers() {
+            const list = document.getElementById('group-members-list');
+            const members = db.users.filter(u => u.group === currentUser.group && !u.blocked);
+            document.getElementById('group-members-subtitle').textContent = `${currentUser.group} a'zolari`;
+            document.getElementById('group-count-badge').textContent = `${members.length} ta`;
+
+            list.innerHTML = members.map(m => `
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <img src="${m.avatar}" class="w-10 h-10 rounded-xl object-cover border border-slate-700 shrink-0">
+                        <div class="overflow-hidden">
+                            <h5 class="text-xs sm:text-sm font-bold text-white truncate">${m.fullName}</h5>
+                            <p class="text-[11px] text-slate-400">Streak: 🔥 ${m.streak || 1} kun</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-amber-400">${m.coins} 🪙</span>
+                </div>
+            `).join('');
+        }
+
+        function renderTop3Leaderboard() {
+            const container = document.getElementById('top3-leaderboard');
+            const top = db.users.filter(u => u.role === 'student' && !u.blocked).sort((a, b) => b.coins - a.coins).slice(0, 3);
+            const medals = ['🥇', '🥈', '🥉'];
+
+            container.innerHTML = top.map((stu, i) => `
+                <div class="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <img src="${stu.avatar}" class="w-10 h-10 rounded-xl object-cover border border-slate-700 shrink-0">
+                        <div class="overflow-hidden">
+                            <span class="text-[11px] font-extrabold text-amber-400">${medals[i]} ${i+1}-o'rin</span>
+                            <h5 class="text-sm font-bold text-white truncate">${stu.fullName}</h5>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm font-extrabold text-amber-400">${stu.coins} 🪙</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLessonModal(cId, mId, lId) {
+            const course = db.courses.find(c => c.id === cId);
+            const mod = course?.modules.find(m => m.id === mId);
+            const lesson = mod?.lessons.find(l => l.id === lId);
+            if (!lesson) return;
+
+            activeLessonContext = { cId, mId, lesson };
+            document.getElementById('les-modal-badge').textContent = mod.title;
+            document.getElementById('les-modal-title').textContent = lesson.title;
+            document.getElementById('les-modal-content').textContent = lesson.content;
+
+            const qContainer = document.getElementById('les-quiz-container');
+            qContainer.innerHTML = lesson.quiz.map((qItem, qIdx) => `
+                <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                    <p class="text-xs sm:text-sm font-bold text-white">${qIdx + 1}. ${qItem.q}</p>
+                    <div class="space-y-1.5">
+                        ${qItem.options.map((opt, oIdx) => `
+                            <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-800 cursor-pointer text-xs sm:text-sm text-slate-300">
+                                <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}" class="accent-cyan-500">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            openModal('lesson-modal');
+        }
+
+        function submitLessonQuiz() {
+            if (!activeLessonContext) return;
+            const { lesson } = activeLessonContext;
+            let wrongCount = 0;
+
+            for (let i = 0; i < lesson.quiz.length; i++) {
+                const selected = document.querySelector(`input[name="quiz_q_${i}"]:checked`);
+                if (!selected) {
+                    showToast("Barcha savollarga javob bering!", "warning");
+                    return;
+                }
+                if (parseInt(selected.value) !== lesson.quiz[i].correctIndex) wrongCount++;
+            }
+
+            const earned = wrongCount === 0 ? 30 : 28;
+            currentUser.coins += earned;
+            currentUser.points += earned;
+            saveDB();
+            updateAuthUI();
+            renderHomeDashboard();
+            showToast(`Test yakunlandi! +${earned} Coin 🪙`, 'success');
+        }
+
+        function openPracticalFromLesson() {
+            if (!activeLessonContext) return;
+            closeModal('lesson-modal');
+            startPracticalTask(activeLessonContext.cId, activeLessonContext.mId, activeLessonContext.lesson.id);
+        }
+
+        function startPracticalTask(cId, mId, lId) {
+            const course = db.courses.find(c => c.id === cId);
+            const mod = course?.modules.find(m => m.id === mId);
+            const lesson = mod?.lessons.find(l => l.id === lId);
+            if (!lesson || !lesson.practical) return;
+
+            activeLessonContext = { cId, mId, lesson };
+            practicalAttemptsLeft = 3;
+
+            document.getElementById('terminal-task-bar').classList.remove('hidden');
+            document.getElementById('btn-ai-check').classList.remove('hidden');
+            document.getElementById('term-attempts-badge').textContent = `Urinishlar: 3 / 3`;
+            document.getElementById('term-task-desc').textContent = `${lesson.practical.title}: ${lesson.practical.instruction}`;
+
+            openModal('terminal-modal');
+            switchEditorTab(lesson.practical.lang === 'python' ? 'py' : 'html');
+            runCodePreview();
+        }
+
+        function verifyPracticalWithAI() {
+            if (!activeLessonContext) return;
+            const { lesson } = activeLessonContext;
+            const practical = lesson.practical;
+            const feedbackEl = document.getElementById('term-ai-feedback');
+
+            editorFiles[currentEditorTab] = document.getElementById('code-textarea').value;
+            const code = practical.lang === 'python' ? editorFiles.py : `${editorFiles.html} ${editorFiles.css} ${editorFiles.js}`;
+            const passed = practical.requiredKeywords.every(kw => code.toLowerCase().includes(kw.toLowerCase()));
+
+            if (passed) {
+                const reward = practicalAttemptsLeft > 0 ? 70 : 50;
+                currentUser.coins += reward;
+                currentUser.points += reward;
+                saveDB();
+                updateAuthUI();
+                feedbackEl.innerHTML = `<span class="text-emerald-400 font-bold">✅ AI: To'g'ri! +${reward} Coin 🪙</span>`;
+                showToast(`Amaliy vazifa bajarildi! +${reward} Coin`, 'success');
+                setTimeout(() => closeTerminalSandbox(), 1500);
+            } else {
+                practicalAttemptsLeft--;
+                if (practicalAttemptsLeft > 0) {
+                    document.getElementById('term-attempts-badge').textContent = `Urinishlar: ${practicalAttemptsLeft} / 3`;
+                    feedbackEl.innerHTML = `<span class="text-amber-300">⚠️ Xato. Yana ${practicalAttemptsLeft} ta imkoningiz bor.</span>`;
+                } else {
+                    feedbackEl.innerHTML = `<span class="text-cyan-300">🤖 AI Yordami: Kalit so'zlarni tekshirib qayta urinib ko'ring (+50 Coin).</span>`;
+                    currentUser.coins += 50;
+                    saveDB();
+                    updateAuthUI();
+                }
+            }
+        }
+
+        function openTerminalSandbox() {
+            activeLessonContext = null;
+            document.getElementById('terminal-task-bar').classList.add('hidden');
+            document.getElementById('btn-ai-check').classList.add('hidden');
+            openModal('terminal-modal');
+            switchEditorTab(currentEditorTab);
+            runCodePreview();
+        }
+
+        function closeTerminalSandbox() {
+            editorFiles[currentEditorTab] = document.getElementById('code-textarea').value;
+            closeModal('terminal-modal');
+        }
+
+        function switchEditorTab(tab) {
+            const textarea = document.getElementById('code-textarea');
+            if (textarea.dataset.activeTab) editorFiles[textarea.dataset.activeTab] = textarea.value;
+
+            currentEditorTab = tab;
+            textarea.dataset.activeTab = tab;
+            textarea.value = editorFiles[tab] || '';
+
+            ['html', 'css', 'js', 'py'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    el.classList.add('bg-cyber-950', 'border-t', 'border-x', 'border-slate-800', 'text-white');
+                    el.classList.remove('text-slate-400');
+                } else {
+                    el.classList.remove('bg-cyber-950', 'border-t', 'border-x', 'border-slate-800', 'text-white');
+                    el.classList.add('text-slate-400');
+                }
+            });
+
+            const iframe = document.getElementById('live-preview-frame');
+            const pyBox = document.getElementById('python-console-box');
+            if (tab === 'py') {
+                iframe.classList.add('hidden');
+                pyBox.classList.remove('hidden');
+            } else {
+                pyBox.classList.add('hidden');
+                iframe.classList.remove('hidden');
+            }
+        }
+
+        function runCodePreview() {
+            editorFiles[currentEditorTab] = document.getElementById('code-textarea').value;
+            if (currentEditorTab === 'py') {
+                document.getElementById('python-output').textContent = `>>> python main.py\n${editorFiles.py}\n\n[Natija muvaffaqiyatli chiqarildi]`;
+            } else {
+                const iframe = document.getElementById('live-preview-frame');
+                iframe.srcdoc = `<!DOCTYPE html><html><head><style>${editorFiles.css}</style></head><body>${editorFiles.html}<script>${editorFiles.js}<\/script></body></html>`;
+            }
+        }
+
+        function resetEditorTemplates() {
+            editorFiles = { ...defaultCodeFiles };
+            document.getElementById('code-textarea').value = editorFiles[currentEditorTab];
+            runCodePreview();
+            showToast("Shablon tiklandi.", "info");
+        }
+
+        function renderProfilePage() {
+            if (!currentUser) return;
+            document.getElementById('prof-avatar').src = currentUser.avatar;
+            document.getElementById('prof-role-badge').textContent = currentUser.role === 'admin' ? '🛡️ Admin' : '🎓 O\'quvchi';
+            document.getElementById('prof-fullname').textContent = currentUser.fullName;
+            document.getElementById('prof-username').textContent = `@${currentUser.username}`;
+            document.getElementById('prof-group').textContent = currentUser.group;
+            document.getElementById('prof-age').textContent = `${currentUser.age} yosh`;
+            document.getElementById('prof-coins').textContent = `${currentUser.coins} 🪙`;
+            document.getElementById('prof-points').textContent = `${currentUser.points} ⭐`;
+        }
+
+        function renderCoinShop() {
+            if (!currentUser) return;
+            document.getElementById('shop-balance').textContent = currentUser.coins;
+            const grid = document.getElementById('shop-items-grid');
+            grid.innerHTML = db.shopItems.map(item => `
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-4xl flex items-center justify-center">${item.emoji}</div>
+                        <h4 class="text-lg font-extrabold text-white">${item.name}</h4>
+                        <p class="text-xs sm:text-sm text-slate-400">${item.desc}</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-lg font-extrabold text-amber-400">${item.price} 🪙</span>
+                        <button onclick="orderShopItem('${item.id}')" class="px-4 py-2.5 rounded-xl font-bold text-xs bg-amber-500 text-slate-950">Buyurtma berish</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function orderShopItem(id) {
+            const item = db.shopItems.find(i => i.id === id);
+            if (currentUser.coins < item.price) {
+                showToast("Coiningiz yetarli emas!", "error");
+                return;
+            }
+            currentUser.coins -= item.price;
+            db.orders.unshift({ id: 'ord_' + Date.now(), studentName: currentUser.fullName, itemName: item.name, price: item.price, date: new Date().toLocaleTimeString() });
+            saveDB();
+            renderCoinShop();
+            showToast("Buyurtma qilindi! @Uroqov_umidjon ga xabar yuborildi.", "success");
+        }
+
+        function renderSettingsPage() {
+            if (!currentUser) return;
+            document.getElementById('set-fullname').value = currentUser.fullName;
+            document.getElementById('set-age').value = currentUser.age;
+            document.getElementById('set-avatar').value = currentUser.avatar;
+        }
+
+        function saveUserSettings(e) {
+            e.preventDefault();
+            currentUser.fullName = document.getElementById('set-fullname').value;
+            currentUser.age = parseInt(document.getElementById('set-age').value);
+            currentUser.avatar = document.getElementById('set-avatar').value || currentUser.avatar;
+            saveDB();
+            updateAuthUI();
+            showToast("Saqlandi!", "success");
+        }
+
+        function switchAdminTab(name) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`admin-panel-${name}`).classList.remove('hidden');
+        }
+
+        function renderAdminPanel() {
+            document.getElementById('admin-order-count').textContent = db.orders.length;
+            document.getElementById('admin-orders-list').innerHTML = db.orders.map(o => `
+                <div class="p-3 bg-slate-900 rounded-xl flex justify-between items-center text-xs">
+                    <span><b>${o.studentName}</b> — ${o.itemName} (${o.price} 🪙)</span>
+                    <span class="text-amber-400">${o.date}</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">Buyurtmalar yoq.</p>';
+
+            document.getElementById('adm-stu-group').innerHTML = db.groups.map(g => `<option value="${g}">${g}</option>`).join('');
+            document.getElementById('admin-groups-badges').innerHTML = db.groups.map(g => `<span class="px-2.5 py-1 rounded bg-slate-800 text-xs text-emerald-300">${g}</span>`).join('');
+
+            document.getElementById('admin-students-table').innerHTML = db.users.filter(u => u.role !== 'admin').map(s => `
+                <tr class="border-b border-slate-800">
+                    <td class="py-3 px-2 font-bold">${s.fullName}</td>
+                    <td class="py-3 px-2 font-mono text-cyan-400">${s.username} / ${s.password}</td>
+                    <td class="py-3 px-2">${s.group}</td>
+                    <td class="py-3 px-2 text-amber-400">${s.coins} 🪙</td>
+                    <td class="py-3 px-2">${s.blocked ? 'Bloklangan' : 'Faol'}</td>
+                    <td class="py-3 px-2 text-right">
+                        <button onclick="adminToggleBlock('${s.id}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 text-xs">Blok</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('adm-mod-course').innerHTML = db.courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+            document.getElementById('adm-les-course').innerHTML = db.courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+            updateAdminModuleSelect();
+
+            document.getElementById('admin-shop-list').innerHTML = db.shopItems.map(i => `
+                <div class="p-2.5 bg-slate-900 rounded-xl flex justify-between items-center text-xs">
+                    <span>${i.emoji} ${i.name} (${i.price} 🪙)</span>
+                    <button onclick="adminDeleteShopItem('${i.id}')" class="text-rose-400"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function adminAddStudent(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('adm-stu-name').value;
+            db.users.push({
+                id: 'stu_' + Date.now(),
+                username: document.getElementById('adm-stu-login').value.toLowerCase(),
+                password: document.getElementById('adm-stu-pass').value,
+                fullName,
+                age: parseInt(document.getElementById('adm-stu-age').value),
+                role: 'student',
+                group: document.getElementById('adm-stu-group').value,
+                coins: parseInt(document.getElementById('adm-stu-coins').value) || 50,
+                points: 50,
+                streak: 1,
+                blocked: false,
+                avatar: `https://placehold.co/150x150/0B1120/06B6D4?text=ST`,
+                completedLessons: [],
+                completedTasks: []
+            });
+            saveDB();
+            e.target.reset();
+            renderAdminPanel();
+            showToast("O'quvchi qo'shildi!", "success");
+        }
+
+        function adminAddGroup(e) {
+            e.preventDefault();
+            const name = document.getElementById('adm-new-group').value;
+            if (name && !db.groups.includes(name)) {
+                db.groups.push(name);
+                saveDB();
+                e.target.reset();
+                renderAdminPanel();
+                showToast("Guruh yaratildi!", "success");
+            }
+        }
+
+        function adminToggleBlock(id) {
+            const u = db.users.find(x => x.id === id);
+            if (u) {
+                u.blocked = !u.blocked;
+                saveDB();
+                renderAdminPanel();
+                showToast("Holat o'zgartirildi.", "info");
+            }
+        }
+
+        function adminAddCourse(e) {
+            e.preventDefault();
+            db.courses.push({
+                id: 'crs_' + Date.now(),
+                title: document.getElementById('adm-crs-title').value,
+                description: document.getElementById('adm-crs-desc').value,
+                icon: document.getElementById('adm-crs-icon').value,
+                modules: []
+            });
+            saveDB();
+            e.target.reset();
+            renderAdminPanel();
+            showToast("Kurs qo'shildi!", "success");
+        }
+
+        function adminAddModule(e) {
+            e.preventDefault();
+            const cId = document.getElementById('adm-mod-course').value;
+            const c = db.courses.find(x => x.id === cId);
+            if (c) {
+                c.modules.push({ id: 'mod_' + Date.now(), title: document.getElementById('adm-mod-title').value, description: document.getElementById('adm-mod-desc').value, lessons: [] });
+                saveDB();
+                e.target.reset();
+                renderAdminPanel();
+                showToast("Modul qo'shildi!", "success");
+            }
+        }
+
+        function updateAdminModuleSelect() {
+            const cId = document.getElementById('adm-les-course').value;
+            const c = db.courses.find(x => x.id === cId);
+            const sel = document.getElementById('adm-les-module');
+            sel.innerHTML = c?.modules.map(m => `<option value="${m.id}">${m.title}</option>`).join('') || '<option value="">Modul yoq</option>';
+        }
+
+        function adminAddLesson(e) {
+            e.preventDefault();
+            const cId = document.getElementById('adm-les-course').value;
+            const mId = document.getElementById('adm-les-module').value;
+            const c = db.courses.find(x => x.id === cId);
+            const m = c?.modules.find(x => x.id === mId);
+            if (m) {
+                m.lessons.push({
+                    id: 'les_' + Date.now(),
+                    title: document.getElementById('adm-les-title').value,
+                    content: document.getElementById('adm-les-content').value,
+                    quiz: [{ q: document.getElementById('adm-les-quiz-q').value, options: [document.getElementById('adm-les-quiz-a1').value, document.getElementById('adm-les-quiz-a2').value], correctIndex: 0 }],
+                    practical: { title: 'Amaliy ish', instruction: document.getElementById('adm-les-task').value, lang: document.getElementById('adm-les-lang').value, requiredKeywords: [document.getElementById('adm-les-keyword').value] }
+                });
+                saveDB();
+                e.target.reset();
+                showToast("Dars va amaliy ish qo'shildi!", "success");
+            }
+        }
+
+        function adminAddShopItem(e) {
+            e.preventDefault();
+            db.shopItems.push({
+                id: 'shp_' + Date.now(),
+                name: document.getElementById('adm-shop-name').value,
+                desc: document.getElementById('adm-shop-desc').value,
+                price: parseInt(document.getElementById('adm-shop-price').value),
+                emoji: document.getElementById('adm-shop-emoji').value
+            });
+            saveDB();
+            e.target.reset();
+            renderAdminPanel();
+            showToast("Tovar qo'shildi!", "success");
+        }
+
+        function adminDeleteShopItem(id) {
+            db.shopItems = db.shopItems.filter(i => i.id !== id);
+            saveDB();
+            renderAdminPanel();
+            showToast("O'chirildi.", "info");
+        }
+
+        function startLiveClass() {
+            db.liveClass.active = true;
+            db.liveClass.title = document.getElementById('adm-live-title').value;
+            saveDB();
+            showToast("Jonli dars boshlandi!", "success");
+        }
+
+        function stopLiveClass() {
+            db.liveClass.active = false;
+            saveDB();
+            showToast("Jonli dars tugatildi.", "info");
+        }
+
+        function openLiveRoom() {
+            document.getElementById('room-live-title').textContent = db.liveClass.title;
+            document.getElementById('room-live-code').textContent = db.liveClass.code;
+            document.getElementById('live-chat-messages').innerHTML = db.liveClass.messages.map(m => `<div class="p-2 bg-slate-950 rounded"><b>${m.sender}:</b> ${m.text}</div>`).join('');
+            openModal('live-room-modal');
+        }
+
+        function sendLiveChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('live-chat-input');
+            db.liveClass.messages.push({ sender: currentUser.fullName, text: input.value });
+            saveDB();
+            input.value = '';
+            openLiveRoom();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = sessionStorage.getItem('codepro_logged_user');
+            if (saved) {
+                const found = db.users.find(u => u.id === saved && !u.blocked);
+                if (found) {
+                    currentUser = found;
+                    updateAuthUI();
+                    navigateTo('home');
+                    return;
+                }
+            }
+            updateAuthUI();
+            navigateTo('landing');
+        });
+    </script>
+</body>
+</html>
